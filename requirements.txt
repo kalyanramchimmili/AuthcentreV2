@@ -1,0 +1,5 @@
+django
+djangorestframework
+PyJWT
+python-dotenv
+requests

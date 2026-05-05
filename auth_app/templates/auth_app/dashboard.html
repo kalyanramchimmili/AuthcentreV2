@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuthCentre — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1e1e24;
+    --surface: #26262e;
+    --surface-alt: #2c2c35;
+    --border: #383842;
+    --border-active: #4a4a56;
+    --text: #d4d4dc;
+    --text-secondary: #9898a6;
+    --text-muted: #6e6e7e;
+    --accent: #8b8bf5;
+    --accent-light: rgba(139,139,245,0.1);
+    --accent-hover: #7a7ae8;
+    --success: #5bb98c;
+    --success-light: rgba(91,185,140,0.08);
+    --error: #e06c6c;
+    --error-light: rgba(224,108,108,0.08);
+    --warn: #d4a24e;
+    --warn-light: rgba(212,162,78,0.08);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Navbar ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-brand {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .nav-brand span { color: var(--accent); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-user {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--success);
+    font-weight: 500;
+  }
+
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .btn-sign-out {
+    padding: 7px 16px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: var(--error-light);
+    color: var(--error);
+    transition: all 0.15s;
+  }
+
+  .btn-sign-out:hover { background: rgba(224,108,108,0.15); }
+
+  /* ── Main layout ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+    min-height: calc(100vh - 57px);
+  }
+
+  .content {
+    padding: 32px;
+    overflow-y: auto;
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── User profile card ── */
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .profile-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .profile-email {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .profile-field {
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .field-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .role-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .role-badge.admin { background: var(--accent-light); color: var(--accent); }
+  .role-badge.readonly { background: var(--warn-light); color: var(--warn); }
+  .role-badge.write { background: var(--success-light); color: var(--success); }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.success { color: var(--success); }
+  .stat-value.warn { color: var(--warn); }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ── Sidebar token cards ── */
+  .token-card {
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .token-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .token-card-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+  }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+
+  .token-value {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+
+  .token-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+  }
+
+  .meta-label { color: var(--text-muted); }
+  .meta-value { font-family: var(--mono); font-weight: 500; }
+  .meta-value.fresh { color: var(--success); }
+  .meta-value.warning { color: var(--warn); }
+  .meta-value.expired { color: var(--error); }
+
+  .countdown {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  .payload-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+  }
+
+  .payload-key { color: var(--text-muted); font-family: var(--mono); }
+  .payload-val { color: var(--text); font-family: var(--mono); }
+
+  .sidebar-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    transition: all 0.15s;
+    flex: 1;
+    text-align: center;
+  }
+
+  .btn-sm.outline {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn-sm.outline:hover { background: var(--surface-alt); border-color: var(--border-active); }
+
+  /* ── Activity log ── */
+  .log-section { margin-top: 24px; }
+
+  .log-entries {
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+  }
+
+  .log-entry {
+    padding: 8px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-left: 3px solid transparent;
+  }
+
+  .log-entry.success { border-left-color: var(--success); background: var(--success-light); }
+  .log-entry.error { border-left-color: var(--error); background: var(--error-light); }
+  .log-entry.info { border-left-color: var(--border-active); }
+
+  .log-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-right: 8px;
+  }
+
+  .log-msg { color: var(--text-secondary); }
+  .log-msg.success { color: var(--success); }
+  .log-msg.error { color: var(--error); }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  /* ── No session redirect notice ── */
+  .no-session {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* ── Security card ── */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  input[type="password"] {
+    width: 100%;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="password"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  input[type="password"]::placeholder { color: var(--text-muted); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 10px 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #1e1e24;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .form-msg {
+    display: none;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .form-msg.error {
+    background: var(--error-light);
+    border: 1px solid rgba(224,108,108,0.2);
+    color: var(--error);
+  }
+  .form-msg.success {
+    background: var(--success-light);
+    border: 1px solid rgba(91,185,140,0.2);
+    color: var(--success);
+  }
+  .form-msg.visible { display: block; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    .stats-row { grid-template-columns: 1fr; }
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="noSession" class="no-session" style="display:none;">
+  Redirecting to login...
+</div>
+
+<div id="app" style="display:none;">
+  <nav>
+    <div class="nav-brand"><span>Auth</span>Centre</div>
+    <div class="nav-right">
+      <div class="nav-status">
+        <div class="nav-dot"></div>
+        <span>Connected</span>
+      </div>
+      <span class="nav-user" id="navEmail">--</span>
+      <button class="btn-sign-out" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- Left: Dashboard content -->
+    <div class="content">
+      <div class="section-title">Profile</div>
+
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="avatar" id="avatarInitial">?</div>
+          <div>
+            <div class="profile-name" id="profileName">--</div>
+            <div class="profile-email" id="profileEmail">--</div>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="profile-field">
+            <div class="field-label">User ID</div>
+            <div class="field-value" id="profileUid" style="font-family: var(--mono); font-size: 12px;">--</div>
+          </div>
+          <div class="profile-field">
+            <div class="field-label">Role</div>
+            <div class="field-value" id="profileRole">--</div>
+          </div>
+          <div class="profile-field">
+            <div class="field-label">Issued At</div>
+            <div class="field-value" id="profileIat">--</div>
+          </div>
+          <div class="profile-field">
+            <div class="field-label">Expires At</div>
+            <div class="field-value" id="profileExp">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Session</div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Access Token TTL</div>
+          <div class="stat-value accent" id="statTtl">--</div>
+          <div class="stat-sub" id="statCountdown">--</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Token Status</div>
+          <div class="stat-value success" id="statStatus">Active</div>
+          <div class="stat-sub">JWT HS256</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Auth Method</div>
+          <div class="stat-value warn" id="statMethod">--</div>
+          <div class="stat-sub">Authentication provider</div>
+        </div>
+      </div>
+
+      <div class="section-title">Security</div>
+      <div class="profile-card">
+        <div style="margin-bottom: 20px;">
+          <div class="profile-name">Password</div>
+          <div class="profile-email" id="passwordSubtitle">Set a password to enable email sign-in</div>
+        </div>
+
+        <div class="form-msg" id="passwordMsg"></div>
+
+        <div class="form-group">
+          <label>Current password</label>
+          <div class="field-hint">Leave blank if you signed up with Google or GitHub and haven't set a password yet</div>
+          <input type="password" id="currentPassword" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label>New password</label>
+          <input type="password" id="newPassword" placeholder="At least 8 characters">
+        </div>
+        <div class="form-group">
+          <label>Confirm new password</label>
+          <input type="password" id="confirmPassword" placeholder="Re-enter new password">
+        </div>
+        <button class="btn-primary" onclick="doSetPassword()">Update password</button>
+      </div>
+    </div>
+
+    <!-- Right: Tokens + Log -->
+    <div class="sidebar">
+      <div class="section-title">Tokens</div>
+
+      <div class="token-card">
+        <div class="token-card-header">
+          <span class="token-card-label">Access Token</span>
+          <button class="copy-btn" onclick="copyToken('access')">copy</button>
+        </div>
+        <div class="token-value" id="accessDisplay">--</div>
+        <div class="token-meta">
+          <span class="meta-label">Expires</span>
+          <div style="text-align: right;">
+            <div class="meta-value fresh" id="expiryDisplay">--</div>
+            <div class="countdown" id="countdown"></div>
+          </div>
+        </div>
+        <div class="payload-grid" id="payloadGrid"></div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-card-header">
+          <span class="token-card-label">Refresh Token</span>
+        </div>
+        <div class="token-value" style="color: var(--text-muted); font-size: 11px;">httpOnly cookie (not accessible via JS)</div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn-sm outline" onclick="doRefresh()">Refresh tokens</button>
+      </div>
+
+      <div class="log-section">
+        <div class="section-title">Activity</div>
+        <div class="log-entries" id="logEntries">
+          <div class="empty-state">Session started</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE = 'http://localhost:8000';
+  let accessToken = null;
+  let countdownInterval = null;
+
+  // Load access token from sessionStorage (refresh token is in httpOnly cookie)
+  accessToken = sessionStorage.getItem('access_token');
+  const authMethod = sessionStorage.getItem('auth_method') || 'credentials';
+
+  if (!accessToken) {
+    document.getElementById('noSession').style.display = 'flex';
+    setTimeout(() => { window.location.href = '/'; }, 800);
+  } else {
+    document.getElementById('app').style.display = 'block';
+    initDashboard();
+  }
+
+  function decodeJWT(token) {
+    try {
+      const payload = token.split('.')[1];
+      return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    } catch { return null; }
+  }
+
+  function initDashboard() {
+    const payload = decodeJWT(accessToken);
+    if (!payload) return;
+
+    // Nav
+    document.getElementById('navEmail').textContent = payload.email || '--';
+
+    // Profile card
+    const name = payload.email ? payload.email.split('@')[0] : '?';
+    document.getElementById('avatarInitial').textContent = (name[0] || '?').toUpperCase();
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('profileEmail').textContent = payload.email || '--';
+    document.getElementById('profileUid').textContent = payload.uid || '--';
+
+    // Role badge
+    const roleEl = document.getElementById('profileRole');
+    const role = payload.role || 'unknown';
+    roleEl.innerHTML = `<span class="role-badge ${role}">${role}</span>`;
+
+    // Timestamps
+    if (payload.iat) {
+      document.getElementById('profileIat').textContent = new Date(payload.iat * 1000).toLocaleString();
+    }
+    if (payload.exp) {
+      document.getElementById('profileExp').textContent = new Date(payload.exp * 1000).toLocaleString();
+    }
+
+    // Auth method
+    const methodLabel = authMethod === 'google' ? 'Google'
+                      : authMethod === 'github' ? 'GitHub'
+                      : 'Email';
+    document.getElementById('statMethod').textContent = methodLabel;
+
+    // Password subtitle adapts to how the user signed in
+    const subtitleEl = document.getElementById('passwordSubtitle');
+    if (subtitleEl) {
+      subtitleEl.textContent = authMethod === 'credentials'
+        ? 'Change your account password'
+        : 'Set a password to enable email sign-in';
+    }
+
+    // Tokens sidebar
+    document.getElementById('accessDisplay').textContent = accessToken.slice(0, 40) + '...';
+
+    const expDate = new Date(payload.exp * 1000);
+    document.getElementById('expiryDisplay').textContent = expDate.toLocaleTimeString();
+
+    // Payload grid
+    document.getElementById('payloadGrid').innerHTML = `
+      <span class="payload-key">uid</span><span class="payload-val">${payload.uid || '--'}</span>
+      <span class="payload-key">email</span><span class="payload-val">${payload.email || '--'}</span>
+      <span class="payload-key">role</span><span class="payload-val">${payload.role || '--'}</span>
+    `;
+
+    // Countdown
+    startCountdown(expDate);
+    log('info', 'Dashboard loaded');
+  }
+
+  function startCountdown(expDate) {
+    if (countdownInterval) clearInterval(countdownInterval);
+
+    function update() {
+      const remaining = Math.floor((expDate - Date.now()) / 1000);
+      const statTtl = document.getElementById('statTtl');
+      const statCountdown = document.getElementById('statCountdown');
+      const statStatus = document.getElementById('statStatus');
+      const expiryEl = document.getElementById('expiryDisplay');
+      const cd = document.getElementById('countdown');
+
+      if (remaining <= 0) {
+        statTtl.textContent = '0s';
+        statCountdown.textContent = 'Token expired';
+        statStatus.textContent = 'Expired';
+        statStatus.className = 'stat-value';
+        statStatus.style.color = 'var(--error)';
+        expiryEl.className = 'meta-value expired';
+        cd.textContent = 'expired';
+        clearInterval(countdownInterval);
+        return;
+      }
+
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      statTtl.textContent = m > 0 ? `${m}m ${s}s` : `${s}s`;
+      statCountdown.textContent = `Expires ${expDate.toLocaleTimeString()}`;
+      cd.textContent = `${m}m ${s}s remaining`;
+
+      if (remaining < 60) {
+        expiryEl.className = 'meta-value expired';
+        statStatus.textContent = 'Expiring';
+        statStatus.style.color = 'var(--error)';
+      } else if (remaining < 300) {
+        expiryEl.className = 'meta-value warning';
+        statStatus.textContent = 'Active';
+        statStatus.style.color = 'var(--warn)';
+      } else {
+        expiryEl.className = 'meta-value fresh';
+        statStatus.textContent = 'Active';
+        statStatus.style.color = 'var(--success)';
+      }
+    }
+
+    update();
+    countdownInterval = setInterval(update, 1000);
+  }
+
+  function log(type, message) {
+    const entries = document.getElementById('logEntries');
+    const empty = entries.querySelector('.empty-state');
+    if (empty) empty.remove();
+
+    const time = new Date().toTimeString().slice(0, 8);
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg ${type}">${message}</span>`;
+    entries.prepend(entry);
+  }
+
+  function copyToken(type) {
+    if (type === 'access' && accessToken) {
+      navigator.clipboard.writeText(accessToken).then(() => log('info', 'Access token copied'));
+    }
+  }
+
+  async function doRefresh() {
+    log('info', 'POST /auth/refresh/');
+    try {
+      const res = await fetch(`${BASE}/auth/refresh/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        accessToken = data.access_token;
+        sessionStorage.setItem('access_token', accessToken);
+        initDashboard();
+        log('success', '200 Tokens refreshed');
+      } else {
+        log('error', `${res.status} ${data.message || 'Refresh failed'}`);
+      }
+    } catch (e) { log('error', `Network error: ${e.message}`); }
+  }
+
+  function showPasswordMsg(type, text) {
+    const el = document.getElementById('passwordMsg');
+    el.textContent = text;
+    el.className = `form-msg ${type} visible`;
+    setTimeout(() => el.classList.remove('visible'), 5000);
+  }
+
+  async function doSetPassword() {
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!newPassword || newPassword.length < 8) {
+      showPasswordMsg('error', 'New password must be at least 8 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showPasswordMsg('error', 'Passwords do not match');
+      return;
+    }
+
+    log('info', 'POST /auth/set-password/');
+    try {
+      const body = { new_password: newPassword, confirm_password: confirmPassword };
+      if (currentPassword) body.old_password = currentPassword;
+
+      const res = await fetch(`${BASE}/auth/set-password/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showPasswordMsg('success', data.message || 'Password updated');
+        log('success', '200 Password updated');
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+      } else {
+        const err = data.message
+          || (typeof data === 'object' ? Object.values(data).flat().join(', ') : data)
+          || 'Update failed';
+        showPasswordMsg('error', err);
+        log('error', `${res.status} ${err}`);
+      }
+    } catch (e) {
+      showPasswordMsg('error', 'Network error');
+      log('error', `Network error: ${e.message}`);
+    }
+  }
+
+  async function doLogout() {
+    try {
+      await fetch(`${BASE}/auth/logout/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        }
+      });
+    } catch {}
+    sessionStorage.clear();
+    window.location.href = '/';
+  }
+</script>
+</body>
+</html>

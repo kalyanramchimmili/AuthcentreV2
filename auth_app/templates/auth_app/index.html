@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuthCentre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1e1e24;
+    --surface: #26262e;
+    --surface-alt: #2c2c35;
+    --border: #383842;
+    --border-active: #4a4a56;
+    --text: #d4d4dc;
+    --text-secondary: #9898a6;
+    --text-muted: #6e6e7e;
+    --accent: #8b8bf5;
+    --accent-light: rgba(139,139,245,0.1);
+    --accent-hover: #7a7ae8;
+    --success: #5bb98c;
+    --success-light: rgba(91,185,140,0.08);
+    --error: #e06c6c;
+    --error-light: rgba(224,108,108,0.08);
+    --warn: #d4a24e;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+  }
+
+  /* ── Left: Login ── */
+  .login-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .login-container { width: 100%; max-width: 380px; }
+
+  .brand { margin-bottom: 40px; }
+  .brand-name { font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+  .brand-name span { color: var(--accent); }
+  .brand-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    margin-bottom: 28px;
+    background: var(--surface-alt);
+    border-radius: var(--radius);
+    padding: 3px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-radius: 7px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  input::placeholder { color: var(--text-muted); }
+
+  .btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1e1e24;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-google, .btn-github {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn-google:hover, .btn-github:hover { background: var(--surface-alt); border-color: var(--border-active); }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+
+  .form-error {
+    display: none;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--error-light);
+    border: 1px solid rgba(224,108,108,0.2);
+    color: var(--error);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .form-error.visible { display: block; }
+
+  /* ── Right: Activity Panel ── */
+  .activity-side {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .activity-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .activity-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .clear-btn {
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--text-secondary); }
+
+  .log-entries { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+  .log-entry {
+    padding: 8px 24px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-left: 3px solid transparent;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+
+  .log-entry.success { border-left-color: var(--success); background: var(--success-light); }
+  .log-entry.error { border-left-color: var(--error); background: var(--error-light); }
+  .log-entry.info { border-left-color: var(--border-active); }
+
+  .log-time { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-right: 8px; }
+  .log-msg { color: var(--text-secondary); }
+  .log-msg.success { color: var(--success); }
+  .log-msg.error { color: var(--error); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; }
+    .activity-side { border-left: none; border-top: 1px solid var(--border); max-height: 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Left: Login -->
+<div class="login-side">
+  <div class="login-container">
+    <div class="brand">
+      <div class="brand-name"><span>Auth</span>Centre</div>
+      <div class="brand-sub">Authentication service console</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="tab" onclick="switchTab('signup')">Create account</button>
+    </div>
+
+    <!-- Login -->
+    <div class="form-section active" id="loginSection">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password">
+      </div>
+      <div class="form-error" id="loginError"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign in</button>
+
+      <div class="divider">or</div>
+
+      <button class="btn btn-google" onclick="doGoogleLogin()">
+        <svg width="16" height="16" viewBox="0 0 24 24">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <button class="btn btn-github" onclick="doGithubLogin()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        Continue with GitHub
+      </button>
+    </div>
+
+    <!-- Signup -->
+    <div class="form-section" id="signupSection">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label>First name</label>
+          <input type="text" id="signupFname" placeholder="John">
+        </div>
+        <div class="form-group">
+          <label>Last name</label>
+          <input type="text" id="signupLname" placeholder="Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Min 8 characters">
+      </div>
+      <div class="form-group">
+        <label>Confirm password</label>
+        <input type="password" id="signupConfirm" placeholder="Re-enter password">
+      </div>
+      <div class="form-error" id="signupError"></div>
+      <button class="btn btn-primary" onclick="doSignup()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Right: Activity Panel -->
+<div class="activity-side">
+  <div class="activity-header">
+    <span class="activity-title">Activity</span>
+    <button class="clear-btn" onclick="clearLog()">Clear</button>
+  </div>
+  <div class="log-entries" id="logEntries">
+    <div class="empty-state">
+      No activity yet.<br>
+      Sign in to get started.
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE = 'http://localhost:8000';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.tab:nth-child(${tab === 'login' ? 1 : 2})`).classList.add('active');
+    document.getElementById(tab + 'Section').classList.add('active');
+  }
+
+  function log(type, message) {
+    const entries = document.getElementById('logEntries');
+    const empty = entries.querySelector('.empty-state');
+    if (empty) empty.remove();
+    const time = new Date().toTimeString().slice(0, 8);
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg ${type}">${message}</span>`;
+    entries.prepend(entry);
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('visible');
+    setTimeout(() => el.classList.remove('visible'), 5000);
+  }
+
+  function clearLog() {
+    document.getElementById('logEntries').innerHTML = '<div class="empty-state">Log cleared.</div>';
+  }
+
+  async function doSignup() {
+    const fname = document.getElementById('signupFname').value.trim();
+    const lname = document.getElementById('signupLname').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirm = document.getElementById('signupConfirm').value;
+
+    if (!fname || !email || !password || !confirm) { showError('signupError', 'All fields are required'); return; }
+
+    log('info', `POST /auth/signup/ ${email}`);
+    try {
+      const res = await fetch(`${BASE}/auth/signup/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fname, lname, email, password, confirm_password: confirm })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        log('success', '201 Account created');
+        switchTab('login');
+        document.getElementById('loginEmail').value = email;
+      } else {
+        const msg = data.message || (typeof data === 'object' ? Object.values(data).flat().join(', ') : data);
+        showError('signupError', msg);
+        log('error', `${res.status} ${msg}`);
+      }
+    } catch (e) { showError('signupError', 'Network error'); log('error', `Network error: ${e.message}`); }
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { showError('loginError', 'Email and password required'); return; }
+
+    log('info', `POST /auth/login/ ${email}`);
+    try {
+      const res = await fetch(`${BASE}/auth/login/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        sessionStorage.setItem('access_token', data.access_token);
+        sessionStorage.setItem('auth_method', 'credentials');
+        window.location.href = '/dashboard/';
+      } else {
+        showError('loginError', data.message || 'Login failed');
+        log('error', `${res.status} ${data.message || 'Login failed'}`);
+      }
+    } catch (e) { showError('loginError', 'Network error'); log('error', `Network error: ${e.message}`); }
+  }
+
+  function doGoogleLogin() {
+    log('info', 'GET /auth/google/ redirecting...');
+    window.location.href = `${BASE}/auth/google/`;
+  }
+
+  function doGithubLogin() {
+    log('info', 'GET /auth/github/ redirecting...');
+    window.location.href = `${BASE}/auth/github/`;
+  }
+
+  // Handle OAuth callback (refresh token is in httpOnly cookie, access token in URL)
+  window.addEventListener('load', () => {
+    const params = new URLSearchParams(window.location.search);
+    const access = params.get('access_token');
+    if (access) {
+      sessionStorage.setItem('access_token', access);
+      sessionStorage.setItem('auth_method', params.get('provider') || 'oauth');
+      window.location.href = '/dashboard/';
+    }
+  });
+</script>
+</body>
+</html>
