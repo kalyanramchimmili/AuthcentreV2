@@ -355,8 +355,6 @@ Signed with HS256 using `JWT_SECRET`.
 | Auth | PyJWT (HS256) |
 | OAuth | Google OAuth 2.0, GitHub OAuth |
 | Database | SQLite (dev) |
-| Frontend | Vanilla HTML/CSS/JS |
-| Fonts | Inter, JetBrains Mono |
 
 ---
 
