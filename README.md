@@ -336,8 +336,6 @@ Signed with HS256 using `JWT_SECRET`.
 5. Leave **Device Flow** unchecked
 6. Generate a Client Secret and copy both values to `.env` as `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`
 
-> Both `GOOGLE_REDIRECT_URI` and `GITHUB_REDIRECT_URI` are hardcoded in `config/settings.py`. Change them there, not in `.env`.
-
 ### Production Notes
 
 - Flip `secure=True` on the refresh cookie (currently `False` for local HTTP). Cookies marked `Secure` are only sent over HTTPS, which is non-negotiable in prod.
